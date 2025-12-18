@@ -1,0 +1,1 @@
+import{_ as i,c as a,o as t,a2 as n}from"./chunks/framework.C2eRlmqf.js";const E=JSON.parse('{"title":"Context","description":"","frontmatter":{},"headers":[],"relativePath":"context.md","filePath":"context.md"}'),e={name:"context.md"};function h(l,s,r,p,k,o){return t(),a("div",null,[...s[0]||(s[0]=[n("",48)])])}const c=i(e,[["render",h]]);export{E as __pageData,c as default};

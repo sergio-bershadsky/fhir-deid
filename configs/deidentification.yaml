@@ -1,0 +1,70 @@
+# FHIR De-identification Configuration
+# HIPAA Safe Harbor compliant settings
+
+version: "1.0"
+mode: pseudonymization  # anonymization, pseudonymization, safe_harbor
+
+# Cryptographic settings for ID hashing
+crypto:
+  hash_key: "change-this-secret-key-in-production"
+  algorithm: hmac-sha256
+
+# Date shifting settings
+date_shift:
+  enabled: false  # Use year_only mode for Safe Harbor compliance
+  scope: patient  # patient or resource level shifts
+  min_days: -180
+  max_days: 180
+  preserve_year: false
+
+# Geographic generalization settings
+geographic:
+  zip_digits: 3  # Keep first 3 digits of postal code
+  remove_street: true
+  remove_city: true
+  keep_state: true
+
+# Resource tier assignments (overrides defaults)
+resource_tiers:
+  HIGH:
+    - Patient
+    - Practitioner
+    - RelatedPerson
+    - Person
+    - Organization
+    - Location
+  MIDDLE:
+    - Encounter
+    - Observation
+    - Condition
+    - DiagnosticReport
+    - MedicationRequest
+    - MedicationAdministration
+    - Procedure
+    - AllergyIntolerance
+    - CarePlan
+    - CareTeam
+    - Coverage
+    - Claim
+    - ExplanationOfBenefit
+    - Appointment
+    - Communication
+  LOW:
+    - Device
+    - Goal
+    - Task
+    - Consent
+    - DocumentReference
+    - Specimen
+    - Immunization
+    - ServiceRequest
+    - PractitionerRole
+    - HealthcareService
+
+# Custom field rules (optional overrides)
+# rules:
+#   Patient:
+#     - path: birthDate
+#       action: date_shift
+#     - path: deceasedDateTime
+#       action: date_shift

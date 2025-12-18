@@ -1,0 +1,8 @@
+# Cloudflare Pages redirects
+# https://developers.cloudflare.com/pages/configuration/redirects/
+
+# Redirect old paths if needed (add as necessary)
+# /old-path /new-path 301
+
+# SPA fallback (VitePress handles this, but good to have)
+/* /index.html 200

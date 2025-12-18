@@ -1,0 +1,94 @@
+# Docker Compose for E2E de-identification testing
+# Two Aidbox instances with separate databases
+#
+# Source (port 8080): Contains PHI data
+# Target (port 8081): Receives de-identified data
+
+volumes:
+  postgres_source_data: {}
+  postgres_target_data: {}
+
+services:
+  # SOURCE Database
+  postgres-source:
+    image: healthsamurai/aidboxdb:16.9
+    container_name: deid-postgres-source
+    volumes:
+      - postgres_source_data:/var/lib/postgresql/data:delegated
+    environment:
+      POSTGRES_USER: aidbox
+      POSTGRES_PASSWORD: sourcepwd
+      POSTGRES_DB: aidbox
+
+  # SOURCE Aidbox - contains original PHI data
+  aidbox-source:
+    image: healthsamurai/aidboxone:edge
+    container_name: deid-source
+    pull_policy: always
+    depends_on:
+      postgres-source:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    environment:
+      BOX_WEB_PORT: 8080
+      BOX_WEB_BASE_URL: http://localhost:8080
+      BOX_DB_HOST: postgres-source
+      BOX_DB_PORT: "5432"
+      BOX_DB_DATABASE: aidbox
+      BOX_DB_USER: aidbox
+      BOX_DB_PASSWORD: sourcepwd
+      BOX_ADMIN_PASSWORD: admin
+      BOX_ROOT_CLIENT_SECRET: secret
+      BOX_SECURITY_DEV_MODE: "true"
+      BOX_FHIR_COMPLIANT_MODE: "true"
+      BOX_FHIR_CORRECT_AIDBOX_FORMAT: "true"
+      BOX_BOOTSTRAP_FHIR_PACKAGES: hl7.fhir.r4.core#4.0.1
+    healthcheck:
+      test: curl -f http://localhost:8080/health || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
+
+  # TARGET Database
+  postgres-target:
+    image: healthsamurai/aidboxdb:16.9
+    container_name: deid-postgres-target
+    volumes:
+      - postgres_target_data:/var/lib/postgresql/data:delegated
+    environment:
+      POSTGRES_USER: aidbox
+      POSTGRES_PASSWORD: targetpwd
+      POSTGRES_DB: aidbox
+
+  # TARGET Aidbox - receives de-identified data
+  aidbox-target:
+    image: healthsamurai/aidboxone:edge
+    container_name: deid-target
+    pull_policy: always
+    depends_on:
+      postgres-target:
+        condition: service_started
+    ports:
+      - "8081:8080"
+    environment:
+      BOX_WEB_PORT: 8080
+      BOX_WEB_BASE_URL: http://localhost:8081
+      BOX_DB_HOST: postgres-target
+      BOX_DB_PORT: "5432"
+      BOX_DB_DATABASE: aidbox
+      BOX_DB_USER: aidbox
+      BOX_DB_PASSWORD: targetpwd
+      BOX_ADMIN_PASSWORD: admin
+      BOX_ROOT_CLIENT_SECRET: secret
+      BOX_SECURITY_DEV_MODE: "true"
+      BOX_FHIR_COMPLIANT_MODE: "true"
+      BOX_FHIR_CORRECT_AIDBOX_FORMAT: "true"
+      BOX_BOOTSTRAP_FHIR_PACKAGES: hl7.fhir.r4.core#4.0.1
+    healthcheck:
+      test: curl -f http://localhost:8080/health || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 60s
